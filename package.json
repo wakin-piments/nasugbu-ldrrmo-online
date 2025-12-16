@@ -1,0 +1,23 @@
+{
+  "name": "nasugbu-ldrrmo-online",
+  "version": "1.0.0",
+  "description": "Nasugbu LDRRMO Online - Web portal for disaster preparedness and community awareness (school project).",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "NODE_ENV=production node server.js",
+    "db:init": "node scripts/init-db.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.6.0",
+    "bcryptjs": "^2.4.3",
+    "connect-sqlite3": "^0.9.15",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-session": "^1.18.1",
+    "helmet": "^7.1.0",
+    "node-fetch": "^2.7.0"
+  }
+}

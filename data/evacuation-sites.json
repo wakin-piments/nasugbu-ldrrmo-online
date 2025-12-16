@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Nasugbu Municipal Gym (Sample)",
+    "type": "Evacuation Center",
+    "address": "Poblacion, Nasugbu, Batangas",
+    "lat": 14.074,
+    "lon": 120.632,
+    "notes": "Replace with official evacuation center details from LGU."
+  },
+  {
+    "name": "Nasugbu National High School (Sample)",
+    "type": "School Evacuation Site",
+    "address": "Poblacion, Nasugbu, Batangas",
+    "lat": 14.0732,
+    "lon": 120.6365,
+    "notes": "Replace with official evacuation center details from LGU."
+  },
+  {
+    "name": "Barangay Hall (Sample Marker)",
+    "type": "Barangay Facility",
+    "address": "Sample barangay, Nasugbu, Batangas",
+    "lat": 14.0695,
+    "lon": 120.6285,
+    "notes": "Add real barangay halls/evacuation sites here."
+  }
+]

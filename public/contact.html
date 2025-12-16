@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact • Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">☎️</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">Contact</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>Contact</h2>
+    <p class="muted">
+      For a real system, put official LGU/LDRRMO hotline numbers here. For the school project,
+      you can use placeholder details and explain that official numbers should be verified.
+    </p>
+    <div class="two-col">
+      <article class="card">
+        <h3>Emergency Hotlines (Sample)</h3>
+        <p class="muted">
+          LDRRMO Hotline: <strong>+63 (000) 000-0000</strong><br/>
+          Ambulance: <strong>+63 (000) 000-0000</strong><br/>
+          Fire: <strong>+63 (000) 000-0000</strong><br/>
+          Police: <strong>+63 (000) 000-0000</strong>
+        </p>
+      </article>
+      <article class="card">
+        <h3>Send a Message (Demo)</h3>
+        <form id="contactForm">
+          <div>
+            <label>Your name</label>
+            <input name="name" required />
+          </div>
+          <div>
+            <label>Your email</label>
+            <input name="email" type="email" required />
+          </div>
+          <div>
+            <label>Message</label>
+            <textarea name="message" required></textarea>
+          </div>
+          <button class="btn primary" type="submit">Submit</button>
+          <p class="muted small" id="contactNote"></p>
+        </form>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container small muted">© <span id="year"></span> Nasugbu LDRRMO Online</div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+  })();
+
+  // For class project: just show a success message; you can later store to DB or send email via API
+  document.getElementById("contactForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("contactNote").textContent = "Submitted (demo). You can implement storing this to DB later.";
+    e.target.reset();
+  });
+</script>
+</body>
+</html>

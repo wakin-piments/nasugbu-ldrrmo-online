@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About • Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">⚠️</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">About</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <article class="card">
+    <h2>Purpose</h2>
+    <p class="muted">
+      This portal is designed to centralize disaster-related information for residents of
+      <strong>Nasugbu, Batangas</strong>—including advisories, emergency contacts, preparedness tips,
+      and community activities.
+    </p>
+    <h3>What you can do here</h3>
+    <ul class="muted">
+      <li>View advisories and announcements</li>
+      <li>See weather updates for Nasugbu only</li>
+      <li>Submit requests: ambulance reservation, training enrollment, personnel teachings</li>
+    </ul>
+    <p class="muted">
+      This aligns with the topic proposal goal of building a user-friendly web portal that improves
+      information flow and community awareness. 
+    </p>
+  </article>
+</main>
+
+<footer>
+  <div class="container small muted">© <span id="year"></span> Nasugbu LDRRMO Online</div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+  })();
+</script>
+</body>
+</html>

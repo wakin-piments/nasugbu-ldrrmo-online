@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transactions • Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">🧾</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">Transactions</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/transactions">Transactions</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <a href="/about">About</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>Create a Transaction (Nasugbu only)</h2>
+    <p class="muted">Choose a transaction type and complete the form. Admin will review your request.</p>
+
+    <div class="two-col">
+      <article class="card" id="ambulance">
+        <h3>🚑 Ambulance Reservation</h3>
+        <form class="txForm" data-type="ambulance">
+          <div>
+            <label>Barangay (Nasugbu)</label>
+            <select name="barangay" required></select>
+          </div>
+          <div>
+            <label>Date & Time Needed</label>
+            <input type="datetime-local" name="requested_date" required />
+          </div>
+          <div>
+            <label>Pickup location details</label>
+            <textarea name="pickup" required></textarea>
+          </div>
+          <div>
+            <label>Patient condition (short description)</label>
+            <textarea name="condition" required></textarea>
+          </div>
+          <button class="btn primary" type="submit">Submit request</button>
+          <p class="muted small formMsg"></p>
+        </form>
+      </article>
+
+      <article class="card" id="training">
+        <h3>🧯 Emergency Response Training</h3>
+        <form class="txForm" data-type="training">
+          <div>
+            <label>Barangay (Nasugbu)</label>
+            <select name="barangay" required></select>
+          </div>
+          <div>
+            <label>Preferred date & time</label>
+            <input type="datetime-local" name="requested_date" required />
+          </div>
+          <div>
+            <label>Training topic</label>
+            <select name="topic" required>
+              <option value="Basic First Aid">Basic First Aid</option>
+              <option value="Earthquake Drill">Earthquake Drill</option>
+              <option value="Fire Safety">Fire Safety</option>
+              <option value="Flood Preparedness">Flood Preparedness</option>
+              <option value="Evacuation Procedures">Evacuation Procedures</option>
+            </select>
+          </div>
+          <div>
+            <label>Participants estimate</label>
+            <input name="participants" type="number" min="1" required />
+          </div>
+          <button class="btn primary" type="submit">Submit enrollment</button>
+          <p class="muted small formMsg"></p>
+        </form>
+      </article>
+    </div>
+
+    <article class="card" id="personnel" style="margin-top: 14px">
+      <h3>👩‍🏫 Personnel Teachings / Community Briefing Booking</h3>
+      <form class="txForm" data-type="personnel">
+        <div class="two-col">
+          <div>
+            <label>Barangay (Nasugbu)</label>
+            <select name="barangay" required></select>
+          </div>
+          <div>
+            <label>Date & Time</label>
+            <input type="datetime-local" name="requested_date" required />
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label>Venue / location details</label>
+            <input name="venue" required />
+          </div>
+          <div>
+            <label>Audience</label>
+            <select name="audience" required>
+              <option value="Students">Students</option>
+              <option value="Barangay residents">Barangay residents</option>
+              <option value="Business staff">Business staff</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>What should be taught / discussed?</label>
+          <textarea name="agenda" required></textarea>
+        </div>
+        <button class="btn primary" type="submit">Submit booking</button>
+        <p class="muted small formMsg"></p>
+      </form>
+    </article>
+  </section>
+
+  <section class="card" style="margin-top: 14px">
+    <h2>Your Requests</h2>
+    <p class="muted">Track status here.</p>
+    <div style="overflow:auto">
+      <table class="table" id="txTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Barangay</th>
+            <th>Requested</th>
+            <th>Status</th>
+            <th>Details</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small" id="txNote"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="container small muted">© <span id="year"></span> Nasugbu LDRRMO Online</div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  let barangays = [];
+
+  async function fillBarangays(){
+    const b = await api("/api/barangays");
+    barangays = b.barangays || [];
+    document.querySelectorAll("select[name='barangay']").forEach(sel => {
+      sel.innerHTML = barangays.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("");
+    });
+  }
+
+  function statusBadge(s){
+    const cls = String(s||"").toLowerCase();
+    return `<span class="badge ${cls}">${escapeHtml(cls)}</span>`;
+  }
+
+  async function loadTx(){
+    const tx = await api("/api/transactions");
+    const tbody = document.querySelector("#txTable tbody");
+    tbody.innerHTML = tx.items.map(item => `
+      <tr>
+        <td>${item.id}</td>
+        <td>${escapeHtml(item.tx_type)}</td>
+        <td>${escapeHtml(item.barangay)}</td>
+        <td>${new Date(item.requested_date).toLocaleString()}</td>
+        <td>${statusBadge(item.status)}</td>
+        <td class="muted small">${escapeHtml(JSON.stringify(item.details))}</td>
+        <td>
+          ${["pending","approved"].includes(item.status) ? `<button class="btn danger" data-cancel="${item.id}">Cancel</button>` : ""}
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" class="muted">No requests yet.</td></tr>`;
+
+    document.querySelectorAll("[data-cancel]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-cancel");
+        if (!confirm("Cancel this request?")) return;
+        try{
+          await api(`/api/transactions/${id}/cancel`, { method: "POST", body: "{}" });
+          await loadTx();
+        }catch(e){
+          alert(e.message);
+        }
+      });
+    });
+  }
+
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+    if (!me.user) return location.href = "/login";
+
+    await fillBarangays();
+
+    document.querySelectorAll(".txForm").forEach(form => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const type = form.getAttribute("data-type");
+        const fd = new FormData(form);
+        const obj = Object.fromEntries(fd.entries());
+
+        const payload = {
+          tx_type: type,
+          requested_date: new Date(obj.requested_date).toISOString(),
+          barangay: obj.barangay,
+          details: buildDetails(type, obj)
+        };
+
+        const msg = form.querySelector(".formMsg");
+        msg.textContent = "Submitting…";
+
+        try{
+          await api("/api/transactions", { method: "POST", body: JSON.stringify(payload) });
+          msg.textContent = "Submitted! Admin will review.";
+          form.reset();
+          await fillBarangays();
+          await loadTx();
+        }catch(err){
+          msg.textContent = err.message;
+        }
+      });
+    });
+
+    await loadTx();
+  })();
+
+  function buildDetails(type, obj){
+    if (type === "ambulance") {
+      return { pickup: obj.pickup, condition: obj.condition };
+    }
+    if (type === "training") {
+      return { topic: obj.topic, participants: Number(obj.participants) };
+    }
+    if (type === "personnel") {
+      return { venue: obj.venue, audience: obj.audience, agenda: obj.agenda };
+    }
+    return {};
+  }
+</script>
+</body>
+</html>

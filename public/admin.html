@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin • Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">🛠️</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">Administrator</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/transactions">Transactions</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="grid" style="grid-template-columns: repeat(3, 1fr);">
+    <article class="card">
+      <h3>Users</h3>
+      <div class="muted" id="usersCount">—</div>
+    </article>
+    <article class="card">
+      <h3>Total Requests</h3>
+      <div class="muted" id="txCount">—</div>
+    </article>
+    <article class="card">
+      <h3>Pending</h3>
+      <div class="muted" id="pendingCount">—</div>
+    </article>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>Manage Transactions</h2>
+    <p class="muted">Admin can approve/decline/complete requests.</p>
+    <div style="overflow:auto">
+      <table class="table" id="adminTxTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>User</th><th>Type</th><th>Barangay</th><th>Requested</th><th>Status</th><th>Details</th><th>Update</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two-col" style="margin-top:14px">
+    <article class="card">
+      <h2>Announcements</h2>
+      <form id="annForm">
+        <div>
+          <label>Type</label>
+          <select name="type">
+            <option value="advisory">advisory</option>
+            <option value="news">news</option>
+            <option value="training">training</option>
+          </select>
+        </div>
+        <div>
+          <label>Title</label>
+          <input name="title" required />
+        </div>
+        <div>
+          <label>Body</label>
+          <textarea name="body" required></textarea>
+        </div>
+        <button class="btn primary" type="submit">Post</button>
+        <p class="muted small" id="annMsg"></p>
+      </form>
+      <hr style="border-color: rgba(231,236,255,0.12); margin: 16px 0">
+      <div id="annList"></div>
+    </article>
+
+    <article class="card">
+      <h2>User List</h2>
+      <p class="muted">Basic overview (for school demo).</p>
+      <div style="overflow:auto">
+        <table class="table" id="userTable">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container small muted">© <span id="year"></span> Nasugbu LDRRMO Online (Admin)</div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function statusSelect(id, current){
+    const opts = ["pending","approved","declined","completed","cancelled"]
+      .map(s => `<option value="${s}" ${s===current ? "selected":""}>${s}</option>`).join("");
+    return `<select data-status="${id}">${opts}</select>`;
+  }
+
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+    if (!me.user) return location.href = "/login";
+    if (me.user.role !== "admin") return alert("Admin only"), location.href = "/dashboard";
+
+    await loadSummary();
+    await loadUsers();
+    await loadTransactions();
+    await loadAnnouncements();
+
+    document.getElementById("annForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      const msg = document.getElementById("annMsg");
+      msg.textContent = "Posting…";
+      try{
+        await api("/api/admin/announcements", { method: "POST", body: JSON.stringify(payload) });
+        msg.textContent = "Posted!";
+        e.target.reset();
+        await loadAnnouncements();
+      }catch(err){
+        msg.textContent = err.message;
+      }
+    });
+  })();
+
+  async function loadSummary(){
+    const s = await api("/api/admin/summary");
+    document.getElementById("usersCount").textContent = s.users;
+    document.getElementById("txCount").textContent = s.tx;
+    document.getElementById("pendingCount").textContent = s.pending;
+  }
+
+  async function loadUsers(){
+    const u = await api("/api/admin/users");
+    const tbody = document.querySelector("#userTable tbody");
+    tbody.innerHTML = u.items.map(x => `
+      <tr>
+        <td>${x.id}</td>
+        <td>${escapeHtml(x.full_name)}</td>
+        <td>${escapeHtml(x.email)}</td>
+        <td>${escapeHtml(x.role)}</td>
+        <td class="muted small">${new Date(x.created_at).toLocaleString()}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadTransactions(){
+    const tx = await api("/api/admin/transactions");
+    const tbody = document.querySelector("#adminTxTable tbody");
+    tbody.innerHTML = tx.items.map(t => `
+      <tr>
+        <td>${t.id}</td>
+        <td class="muted small">${escapeHtml(t.user_name)}<br/>${escapeHtml(t.user_email)}</td>
+        <td>${escapeHtml(t.tx_type)}</td>
+        <td>${escapeHtml(t.barangay)}</td>
+        <td>${new Date(t.requested_date).toLocaleString()}</td>
+        <td>${escapeHtml(t.status)}</td>
+        <td class="muted small">${escapeHtml(JSON.stringify(t.details))}</td>
+        <td>
+          ${statusSelect(t.id, t.status)}
+          <button class="btn ok" data-update="${t.id}">Save</button>
+        </td>
+      </tr>
+    `).join("");
+
+    document.querySelectorAll("[data-update]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-update");
+        const sel = document.querySelector(`select[data-status="${id}"]`);
+        try{
+          await api(`/api/admin/transactions/${id}/status`, { method: "POST", body: JSON.stringify({ status: sel.value }) });
+          await loadSummary();
+          await loadTransactions();
+        }catch(e){
+          alert(e.message);
+        }
+      });
+    });
+  }
+
+  async function loadAnnouncements(){
+    const a = await api("/api/admin/announcements");
+    const list = document.getElementById("annList");
+    list.innerHTML = a.items.map(x => `
+      <article class="card" style="padding:12px; margin-bottom:10px">
+        <div class="badge">${escapeHtml(x.type)}</div>
+        <strong>${escapeHtml(x.title)}</strong>
+        <div class="muted small">${escapeHtml(x.body)}</div>
+        <div class="muted small">${new Date(x.created_at).toLocaleString()}</div>
+        <button class="btn danger" data-del="${x.id}">Delete</button>
+      </article>
+    `).join("");
+
+    document.querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-del");
+        if (!confirm("Delete this announcement?")) return;
+        await api(`/api/admin/announcements/${id}`, { method: "DELETE" });
+        await loadAnnouncements();
+      });
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard • Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">📊</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">Dashboard</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/transactions">Transactions</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>Welcome</h2>
+    <p class="muted" id="welcomeMsg">Loading…</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn primary" href="/transactions">Create a Transaction</a>
+      <a class="btn" href="/">View advisories</a>
+      <a class="btn" href="/admin" id="adminLink" style="display:none">Admin Panel</a>
+    </div>
+  </section>
+
+  <section style="margin-top: 14px" class="grid" aria-label="Shortcuts">
+    <article class="card">
+      <h3>🚑 Ambulance</h3>
+      <p class="muted">Request ambulance reservation for Nasugbu barangays.</p>
+      <a class="btn" href="/transactions#ambulance">Open form</a>
+    </article>
+    <article class="card">
+      <h3>🧯 Trainings</h3>
+      <p class="muted">Enroll in emergency response trainings.</p>
+      <a class="btn" href="/transactions#training">Open form</a>
+    </article>
+    <article class="card">
+      <h3>👩‍🏫 Teachings</h3>
+      <p class="muted">Book personnel for safety orientations/teachings.</p>
+      <a class="btn" href="/transactions#personnel">Open form</a>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container small muted">© <span id="year"></span> Nasugbu LDRRMO Online</div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+
+    if (!me.user) return location.href = "/login";
+    document.getElementById("welcomeMsg").textContent =
+      `Hello, ${me.user.full_name}. Use the shortcuts below to submit requests and view updates for Nasugbu.`;
+
+    if (me.user.role === "admin") {
+      document.getElementById("adminLink").style.display = "inline-flex";
+    }
+  })();
+</script>
+</body>
+</html>

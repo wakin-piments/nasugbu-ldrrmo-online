@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nasugbu LDRRMO Online</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <div class="brand">
+      <div class="brand-badge">⚠️</div>
+      <div>
+        <div>Nasugbu LDRRMO Online</div>
+        <div class="small muted">Disaster Preparedness & Community Awareness</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/evacuation">Evacuation Map</a>
+      <span id="navUser"></span>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero" aria-label="Overview">
+    <article class="card">
+      <h2>Stay Ready, Nasugbu.</h2>
+      <p class="muted">
+        Centralized advisories, emergency hotlines, evacuation tips, and community DRRM activities —
+        made for residents of <strong>Nasugbu, Batangas</strong>.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px">
+        <a class="btn primary" href="/dashboard">Open Dashboard</a>
+        <a class="btn" href="#advisories">View Advisories</a>
+        <a class="btn" href="/transactions">Make a Transaction</a>
+      </div>
+      <hr style="border-color: rgba(231,236,255,0.12); margin: 16px 0">
+      <div class="grid">
+        <div class="card">
+          <h3>🚑 Ambulance Reservation</h3>
+          <p class="muted">Request emergency transport assistance (subject to verification).</p>
+        </div>
+        <div class="card">
+          <h3>🧯 DRRM Trainings</h3>
+          <p class="muted">Enroll in emergency response and preparedness trainings.</p>
+        </div>
+        <div class="card">
+          <h3>👩‍🏫 Personnel Teachings</h3>
+          <p class="muted">Book DRRM personnel for community briefings and safety orientations.</p>
+        </div>
+      </div>
+    </article>
+
+    <aside class="card" aria-label="Weather in Nasugbu">
+      <h3>🌦️ Weather (Nasugbu)</h3>
+      <p class="muted" id="weatherStatus">Loading weather…</p>
+      <div id="weatherBox"></div>
+      <hr style="border-color: rgba(231,236,255,0.12); margin: 16px 0">
+      <h3>📰 Quick News</h3>
+      <p class="muted" id="newsStatus">Loading news…</p>
+      <div id="newsBox"></div>
+    </aside>
+  </section>
+
+  <section id="advisories" style="margin-top: 18px">
+    <article class="card">
+      <h2>Latest Advisories & Announcements</h2>
+      <p class="muted">Updates uploaded by the LDRRMO team (via Admin page).</p>
+      <div id="annBox" class="grid" style="grid-template-columns: repeat(2, 1fr);"></div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="small">
+      © <span id="year"></span> Nasugbu LDRRMO Online (School project). For official updates, consult LGU channels.
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  (async () => {
+    const me = await loadMe();
+    setNavUser(me.user);
+
+    // Weather
+    try{
+      const w = await api("/api/weather");
+      document.getElementById("weatherStatus").textContent = `${w.location} • Updated ${new Date(w.updated_at).toLocaleString()}`;
+      document.getElementById("weatherBox").innerHTML = `
+        <div class="tag">Temp: <strong>${w.temp_c}°C</strong></div>
+        <div class="tag">Feels like: <strong>${w.feels_like_c}°C</strong></div>
+        <div class="tag">Humidity: <strong>${w.humidity}%</strong></div>
+        <div class="tag">Wind: <strong>${w.wind_mps} m/s</strong></div>
+        <div style="margin-top:10px" class="muted">Condition: <strong>${w.condition}</strong> (${w.description})</div>
+      `;
+    }catch(e){
+      document.getElementById("weatherStatus").textContent = "Weather unavailable (missing API key or API error).";
+    }
+
+    // News
+    try{
+      const n = await api("/api/news");
+      document.getElementById("newsStatus").textContent = "Latest related updates";
+      document.getElementById("newsBox").innerHTML = n.items.map(item => `
+        <article class="card" style="padding:12px; margin-bottom:10px">
+          <div class="small muted">${escapeHtml(item.source || "")} • ${item.publishedAt ? new Date(item.publishedAt).toLocaleString() : ""}</div>
+          <a href="${item.url}" target="_blank" rel="noopener"><strong>${escapeHtml(item.title || "")}</strong></a>
+          <div class="small muted">${escapeHtml(item.description || "")}</div>
+        </article>
+      `).join("");
+    }catch(e){
+      document.getElementById("newsStatus").textContent = "News unavailable (missing API key or API error).";
+    }
+
+    // Announcements
+    const ann = await api("/api/announcements");
+    const box = document.getElementById("annBox");
+    box.innerHTML = ann.items.map(a => `
+      <article class="card">
+        <div class="badge">${escapeHtml(a.type)}</div>
+        <h3 style="margin-top:8px">${escapeHtml(a.title)}</h3>
+        <p class="muted">${escapeHtml(a.body)}</p>
+        <div class="small muted">${new Date(a.created_at).toLocaleString()}</div>
+      </article>
+    `).join("") || `<p class="muted">No announcements yet.</p>`;
+  })();
+</script>
+</body>
+</html>
